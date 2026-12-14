@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorium Pomiarowe: Efekt Fotoelektryczny (100 Pierwiastków)</title>
+  <style>
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #182234;
+      --bg-card-hover: #1f2b42;
+      --border-subtle: #2a3954;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-violet: #a855f7;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: linear-gradient(90deg, #0f172a 0%, #162036 100%);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-title h1 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-title p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      transition: all 0.25s ease;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .status-pill.active-em {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+    }
+
+    .status-pill.active-em .status-dot {
+      background: var(--accent-emerald);
+      box-shadow: 0 0 8px var(--accent-emerald);
+    }
+
+    .status-pill.excited-em {
+      border-color: rgba(168, 85, 247, 0.55);
+      background: rgba(168, 85, 247, 0.14);
+      color: #d8b4fe;
+    }
+
+    .status-pill.excited-em .status-dot {
+      background: var(--accent-violet);
+      box-shadow: 0 0 8px var(--accent-violet);
+    }
+
+    .status-pill.inactive-em {
+      border-color: rgba(244, 63, 94, 0.5);
+      background: rgba(244, 63, 94, 0.12);
+      color: #fda4af;
+    }
+
+    .status-pill.inactive-em .status-dot {
+      background: var(--accent-rose);
+      box-shadow: 0 0 8px var(--accent-rose);
+    }
+
+    .lab-workspace {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      padding: 16px;
+      flex: 1;
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1120px) {
+      .lab-workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chamber-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .canvas-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 470px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: radial-gradient(circle at 58% 50%, #111c33 0%, #070b14 100%);
+      border: 1px solid #1e2d47;
+    }
+
+    @media (max-width: 640px) {
+      .canvas-wrapper {
+        height: 360px;
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .chamber-toast {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .graph-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .graph-wrapper {
+      width: 100%;
+      height: 185px;
+      border-radius: 10px;
+      background: #0b111e;
+      border: 1px solid #1e2d47;
+      overflow: hidden;
+    }
+
+    .controls-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .emitter-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 480px) {
+      .emitter-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-single {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-single:hover {
+      background: linear-gradient(135deg, #0ea5e9, #3b82f6);
+    }
+
+    .btn-beam {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-beam.active {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+      border-color: #34d399;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-reset {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+    }
+
+    .btn-reset:hover {
+      color: var(--text-main);
+      border-color: var(--text-muted);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-card);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(42, 57, 84, 0.7);
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+    }
+
+    .control-label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .control-value {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #0f172a;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--accent-cyan);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .spectrum-bar {
+      height: 8px;
+      border-radius: 6px;
+      background: linear-gradient(
+        90deg,
+        #3b0764 0%,
+        #7e22ce 22%,
+        #4f46e5 28%,
+        #0284c7 36%,
+        #16a34a 44%,
+        #eab308 51%,
+        #ea580c 58%,
+        #dc2626 66%,
+        #450a0a 80%,
+        #1c1917 100%
+      );
+      position: relative;
+      margin-top: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .spectrum-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    select {
+      background: #0f172a;
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      outline: none;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    select:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .element-badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      background: #0f172a;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+    }
+
+    .mode-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .metric-tile {
+      background: var(--bg-card);
+      border: 1px solid rgba(42, 57, 84, 0.8);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-label {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .metric-sub {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .formula-box {
+      background: #0b111e;
+      border: 1px dashed var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .detector-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .detector-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      padding: 9px 12px;
+      border-radius: 10px;
+      border-left: 4px solid var(--accent-cyan);
+      font-size: 0.8rem;
+    }
+
+    .detector-row.photoelectrons {
+      border-left-color: var(--accent-emerald);
+    }
+
+    .detector-row.scattered {
+      border-left-color: var(--accent-rose);
+    }
+
+    .detector-row.secondary {
+      border-left-color: var(--accent-amber);
+    }
+
+    .detector-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .detector-name {
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .detector-detail {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .detector-count {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">hν</div>
+      <div class="brand-title">
+        <h1>Laboratorium Fizyki Kwantowej: Efekt Fotoelektryczny</h1>
+        <p>Jeden spójny model: wybicie, kaskada i dolot z chmury elektronowej, wzbudzenie oraz rozpraszanie (Z = 1..100)</p>
+      </div>
+    </div>
+    <div class="header-status">
+      <div id="emissionBadge" class="status-pill active-em">
+        <span class="status-dot"></span>
+        <span id="emissionBadgeText">EMISJA FOTOELEKTRONÓW AKTYWNA (E &ge; W)</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="lab-workspace">
+
+    <section class="chamber-column">
+      <div class="canvas-card">
+        <div class="card-header">
+          <span class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"></ellipse>
+              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"></ellipse>
+            </svg>
+            Komora pomiarowa: Atom &amp; Pierścień Detektora 360&deg;
+          </span>
+          <button id="btnResetCounters" class="btn btn-reset" title="Wyzeruj liczniki detektora">
+            Zeruj detektor
+          </button>
+        </div>
+
+        <div class="canvas-wrapper" id="simContainer">
+          <canvas id="simCanvas"></canvas>
+          <div class="chamber-toast">
+            <span id="chamberLog">Gotowy do pomiarów. Wybierz pierwiastek, ustaw wiązkę i wyemituj fotony.</span>
+            <span id="chamberRegionTag" style="font-family: var(--font-mono); color: var(--accent-cyan); font-weight: 700;">Widzialne (Zielone)</span>
+          </div>
+        </div>
+
+        <div class="legend-bar">
+          <div class="legend-item"><span class="dot-swatch" style="background:#ef4444; box-shadow:0 0 6px #ef4444;"></span> Jądro atomowe (+Ze)</div>
+          <div class="legend-item"><span class="dot-swatch" style="background:#38bdf8;"></span> Elektrony na powłokach (K..Q)</div>
+          <div class="legend-item"><span class="dot-swatch" style="background:#a855f7; box-shadow:0 0 6px #a855f7;"></span> Elektron wzbudzony (skok i powrót)</div>
+          <div class="legend-item"><span class="dot-swatch" style="background:#10b981; box-shadow:0 0 6px #10b981;"></span> Wybity fotoelektron (e⁻)</div>
+          <div class="legend-item"><span class="dot-swatch" style="background:#f59e0b; box-shadow:0 0 6px #f59e0b;"></span> Foton wtórny / kaskada / powrót</div>
+        </div>
+      </div>
+
+      <div class="graph-card">
+        <div class="card-header">
+          <span class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            Charakterystyka Einsteina: E<sub>k,max</sub>(f) = h&middot;f &minus; W
+          </span>
+          <span id="thresholdReadout" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);">
+            Próg: f₀ = 517 THz (λ₀ = 579 nm)
+          </span>
+        </div>
+        <div class="graph-wrapper" id="graphContainer">
+          <canvas id="graphCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls-column">
+
+      <div class="panel-box">
+        <div class="card-header">
+          <span class="card-title">1. Generator Fotonów (Źródło światła)</span>
+          <span id="spectralRangeLabel" style="font-size:0.76rem; color:var(--accent-cyan); font-weight:600;">Światło widzialne</span>
+        </div>
+
+        <div class="emitter-controls">
+          <button id="btnSinglePhoton" class="btn btn-single">
+            <span>&#9889;</span> Wystrzel pojedynczy foton
+          </button>
+          <button id="btnToggleBeam" class="btn btn-beam">
+            <span id="beamDot">&#9679;</span> <span id="beamBtnText">Wiązka ciągła: WYŁ</span>
+          </button>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <span class="control-label">Tempo symulacji:</span>
+            <span class="control-value" id="tempoValue" style="color: var(--accent-cyan);">1,00×</span>
+          </div>
+          <input type="range" id="tempoSlider" min="0.05" max="1.00" step="0.05" value="1.00" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <span class="control-label">Częstotliwość fali (f):</span>
+            <span class="control-value" id="freqValue">600 THz</span>
+          </div>
+          <input type="range" id="freqSlider" min="300" max="2500" step="5" value="600" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <span class="control-label">Długość fali (&lambda; = c / f):</span>
+            <span class="control-value" id="waveValue">500 nm</span>
+          </div>
+          <input type="range" id="waveSlider" min="120" max="1000" step="1" value="500" />
+          <div class="spectrum-bar"></div>
+          <div class="spectrum-labels">
+            <span>120 nm (UV)</span>
+            <span>400 nm</span>
+            <span>700 nm</span>
+            <span>1000 nm (IR)</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <span class="control-label">Natężenie promieniowania (strumień fotonów):</span>
+            <span class="control-value" id="intensityValue">50% (10 fot./s)</span>
+          </div>
+          <input type="range" id="intensitySlider" min="10" max="100" step="5" value="50" />
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="card-header">
+          <span class="card-title">2. Układ okresowy (100 pierwiastków) i powłoki</span>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label-row">
+            <span class="control-label">Bombardowany pierwiastek (Z = 1..100):</span>
+            <span class="control-value" id="materialSymbol" style="color: var(--accent-amber);">Cs (Z = 55)</span>
+          </div>
+          <select id="materialSelect"></select>
+
+          <div class="element-badge-row" id="elementConfigInfo">
+            <span>Powłoki: K(2), L(8), M(18), N(18), O(8), P(1)</span>
+            <span>Walencyjna: P</span>
+          </div>
+
+          <div class="control-label-row" style="margin-top: 4px;">
+            <span class="control-label">Praca wyjścia / energia walencyjna (W):</span>
+            <span class="control-value" id="workValue">2,14 eV</span>
+          </div>
+          <input type="range" id="workSlider" min="1.50" max="9.50" step="0.02" value="2.14" />
+        </div>
+
+        <p class="mode-desc">
+          <strong>Zintegrowany model atomu:</strong> foton o energii &ge; progu wybicia wyrywa elektron (luki uzupełnia kaskada z wyższej orbity lub półprzezroczysty elektron przylatujący z oddali), a foton o niższej energii może pobudzić elektron na wyższą orbitę z późniejszym powrotem albo ulec rozproszeniu.
+        </p>
+      </div>
+
+      <div class="panel-box">
+        <div class="card-header">
+          <span class="card-title">3. Odczyty przyrządów i Spektrometr wyjściowy</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-tile">
+            <span class="metric-label">Energia padającego fotonu (E = h&middot;f)</span>
+            <span class="metric-val" id="metricPhotonE" style="color: var(--accent-cyan);">2,48 eV</span>
+            <span class="metric-sub" id="metricPhotonJ">3,98 &times; 10⁻¹⁹ J</span>
+          </div>
+          <div class="metric-tile">
+            <span class="metric-label">Maks. energia kinetyczna (E<sub>k,max</sub>)</span>
+            <span class="metric-val" id="metricEk" style="color: var(--accent-emerald);">0,34 eV</span>
+            <span class="metric-sub" id="metricSpeed">v = 346 km/s</span>
+          </div>
+        </div>
+
+        <div class="formula-box" id="liveFormula">
+          Bilans Einsteina: h&middot;f = W + E<sub>k,max</sub><br>
+          2,48 eV = 2,14 eV + 0,34 eV &rarr; <strong>Fotoemisja zachodzi!</strong>
+        </div>
+
+        <div class="detector-list">
+          <div class="detector-row photoelectrons">
+            <div class="detector-info">
+              <span class="detector-name">1. Wybite fotoelektrony (Prąd katody)</span>
+              <span class="detector-detail" id="detPhotoDetail">E_k = 0,34 eV | Prąd I: 0,00 nA</span>
+            </div>
+            <div class="detector-count" id="detPhotoCount" style="color: var(--accent-emerald);">0 szt.</div>
+          </div>
+
+          <div class="detector-row secondary">
+            <div class="detector-info">
+              <span class="detector-name">2. Promieniowanie wtórne (Kaskada / Powrót / Chmura)</span>
+              <span class="detector-detail" id="detSecDetail">Oczekiwanie na przeskok elektronu...</span>
+            </div>
+            <div class="detector-count" id="detSecCount" style="color: var(--accent-amber);">0 szt.</div>
+          </div>
+
+          <div class="detector-row scattered">
+            <div class="detector-info">
+              <span class="detector-name">3. Fotony rozproszone / odbite (brak efektu)</span>
+              <span class="detector-detail" id="detScatDetail">Rozpraszanie gdy brak wybicia i wzbudzenia</span>
+            </div>
+            <div class="detector-count" id="detScatCount" style="color: var(--accent-rose);">0 szt.</div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    const H_PLANCK_J = 6.62607015e-34;
+    const C_LIGHT = 2.99792458e8;
+    const EV_TO_J = 1.602176634e-19;
+    const M_ELECTRON = 9.1093837e-31;
+    const HC_EV_NM = (H_PLANCK_J * C_LIGHT / EV_TO_J) * 1e9;
+    const SHELL_NAMES = ['K', 'L', 'M', 'N', 'O', 'P', 'Q'];
+
+    const PERIODIC_100 = [
+      [1, 'H', 'Wodór', 6.80, [1]], [2, 'He', 'Hel', 8.90, [2]], [3, 'Li', 'Lit', 2.90, [2, 1]],
+      [4, 'Be', 'Beryl', 4.98, [2, 2]], [5, 'B', 'Bor', 4.45, [2, 3]], [6, 'C', 'Węgiel (grafit)', 5.00, [2, 4]],
+      [7, 'N', 'Azot', 7.20, [2, 5]], [8, 'O', 'Tlen', 6.80, [2, 6]], [9, 'F', 'Fluor', 8.20, [2, 7]],
+      [10, 'Ne', 'Neon', 9.10, [2, 8]], [11, 'Na', 'Sód', 2.28, [2, 8, 1]], [12, 'Mg', 'Magnez', 3.66, [2, 8, 2]],
+      [13, 'Al', 'Glin', 4.28, [2, 8, 3]], [14, 'Si', 'Krzem', 4.85, [2, 8, 4]], [15, 'P', 'Fosfor', 5.20, [2, 8, 5]],
+      [16, 'S', 'Siarka', 5.10, [2, 8, 6]], [17, 'Cl', 'Chlor', 6.40, [2, 8, 7]], [18, 'Ar', 'Argon', 7.90, [2, 8, 8]],
+      [19, 'K', 'Potas', 2.30, [2, 8, 8, 1]], [20, 'Ca', 'Wapń', 2.87, [2, 8, 8, 2]], [21, 'Sc', 'Skand', 3.50, [2, 8, 9, 2]],
+      [22, 'Ti', 'Tytan', 4.33, [2, 8, 10, 2]], [23, 'V', 'Wanad', 4.30, [2, 8, 11, 2]], [24, 'Cr', 'Chrom', 4.50, [2, 8, 13, 1]],
+      [25, 'Mn', 'Mangan', 4.10, [2, 8, 13, 2]], [26, 'Fe', 'Żelazo', 4.50, [2, 8, 14, 2]], [27, 'Co', 'Kobalt', 5.00, [2, 8, 15, 2]],
+      [28, 'Ni', 'Nikiel', 5.15, [2, 8, 16, 2]], [29, 'Cu', 'Miedź', 4.70, [2, 8, 18, 1]], [30, 'Zn', 'Cynk', 4.33, [2, 8, 18, 2]],
+      [31, 'Ga', 'Gal', 4.20, [2, 8, 18, 3]], [32, 'Ge', 'German', 5.00, [2, 8, 18, 4]], [33, 'As', 'Arsen', 4.80, [2, 8, 18, 5]],
+      [34, 'Se', 'Selen', 5.90, [2, 8, 18, 6]], [35, 'Br', 'Brom', 5.80, [2, 8, 18, 7]], [36, 'Kr', 'Krypton', 7.00, [2, 8, 18, 8]],
+      [37, 'Rb', 'Rubid', 2.16, [2, 8, 18, 8, 1]], [38, 'Sr', 'Stront', 2.59, [2, 8, 18, 8, 2]], [39, 'Y', 'Itr', 3.10, [2, 8, 18, 9, 2]],
+      [40, 'Zr', 'Cyrkon', 4.05, [2, 8, 18, 10, 2]], [41, 'Nb', 'Niob', 4.30, [2, 8, 18, 12, 1]], [42, 'Mo', 'Molibden', 4.60, [2, 8, 18, 13, 1]],
+      [43, 'Tc', 'Technet', 4.70, [2, 8, 18, 13, 2]], [44, 'Ru', 'Ruten', 4.71, [2, 8, 18, 15, 1]], [45, 'Rh', 'Rod', 4.98, [2, 8, 18, 16, 1]],
+      [46, 'Pd', 'Pallad', 5.12, [2, 8, 18, 18]], [47, 'Ag', 'Srebro', 4.26, [2, 8, 18, 18, 1]], [48, 'Cd', 'Kadm', 4.22, [2, 8, 18, 18, 2]],
+      [49, 'In', 'Ind', 4.12, [2, 8, 18, 18, 3]], [50, 'Sn', 'Cyna', 4.42, [2, 8, 18, 18, 4]], [51, 'Sb', 'Antymon', 4.55, [2, 8, 18, 18, 5]],
+      [52, 'Te', 'Tellur', 4.95, [2, 8, 18, 18, 6]], [53, 'I', 'Jod', 5.20, [2, 8, 18, 18, 7]], [54, 'Xe', 'Ksenon', 6.10, [2, 8, 18, 18, 8]],
+      [55, 'Cs', 'Cez', 2.14, [2, 8, 18, 18, 8, 1]], [56, 'Ba', 'Bar', 2.52, [2, 8, 18, 18, 8, 2]], [57, 'La', 'Lantan', 3.50, [2, 8, 18, 18, 9, 2]],
+      [58, 'Ce', 'Cer', 2.90, [2, 8, 18, 19, 9, 2]], [59, 'Pr', 'Prazeodym', 2.70, [2, 8, 18, 21, 8, 2]], [60, 'Nd', 'Neodym', 3.20, [2, 8, 18, 22, 8, 2]],
+      [61, 'Pm', 'Promet', 3.10, [2, 8, 18, 23, 8, 2]], [62, 'Sm', 'Samar', 2.70, [2, 8, 18, 24, 8, 2]], [63, 'Eu', 'Europ', 2.50, [2, 8, 18, 25, 8, 2]],
+      [64, 'Gd', 'Gadolin', 3.10, [2, 8, 18, 25, 9, 2]], [65, 'Tb', 'Terb', 3.00, [2, 8, 18, 27, 8, 2]], [66, 'Dy', 'Dysproz', 3.10, [2, 8, 18, 28, 8, 2]],
+      [67, 'Ho', 'Holm', 3.20, [2, 8, 18, 29, 8, 2]], [68, 'Er', 'Erb', 3.12, [2, 8, 18, 30, 8, 2]], [69, 'Tm', 'Tul', 3.10, [2, 8, 18, 31, 8, 2]],
+      [70, 'Yb', 'Iterb', 2.60, [2, 8, 18, 32, 8, 2]], [71, 'Lu', 'Lutet', 3.30, [2, 8, 18, 32, 9, 2]], [72, 'Hf', 'Hafn', 3.90, [2, 8, 18, 32, 10, 2]],
+      [73, 'Ta', 'Tantal', 4.25, [2, 8, 18, 32, 11, 2]], [74, 'W', 'Wolfram', 4.55, [2, 8, 18, 32, 12, 2]], [75, 'Re', 'Ren', 4.72, [2, 8, 18, 32, 13, 2]],
+      [76, 'Os', 'Osm', 4.83, [2, 8, 18, 32, 14, 2]], [77, 'Ir', 'Iryd', 5.27, [2, 8, 18, 32, 15, 2]], [78, 'Pt', 'Platyna', 5.65, [2, 8, 18, 32, 17, 1]],
+      [79, 'Au', 'Złoto', 5.10, [2, 8, 18, 32, 18, 1]], [80, 'Hg', 'Rtęć', 4.49, [2, 8, 18, 32, 18, 2]], [81, 'Tl', 'Tal', 3.84, [2, 8, 18, 32, 18, 3]],
+      [82, 'Pb', 'Ołów', 4.25, [2, 8, 18, 32, 18, 4]], [83, 'Bi', 'Bizmut', 4.22, [2, 8, 18, 32, 18, 5]], [84, 'Po', 'Polon', 4.30, [2, 8, 18, 32, 18, 6]],
+      [85, 'At', 'Astat', 4.60, [2, 8, 18, 32, 18, 7]], [86, 'Rn', 'Radon', 5.40, [2, 8, 18, 32, 18, 8]], [87, 'Fr', 'Frans', 2.05, [2, 8, 18, 32, 18, 8, 1]],
+      [88, 'Ra', 'Rad', 2.50, [2, 8, 18, 32, 18, 8, 2]], [89, 'Ac', 'Aktyn', 3.10, [2, 8, 18, 32, 18, 9, 2]], [90, 'Th', 'Tor', 3.40, [2, 8, 18, 32, 18, 10, 2]],
+      [91, 'Pa', 'Protaktyn', 3.50, [2, 8, 18, 32, 20, 9, 2]], [92, 'U', 'Uran', 3.63, [2, 8, 18, 32, 21, 9, 2]], [93, 'Np', 'Neptun', 3.65, [2, 8, 18, 32, 22, 9, 2]],
+      [94, 'Pu', 'Pluton', 3.60, [2, 8, 18, 32, 24, 8, 2]], [95, 'Am', 'Ameryk', 3.55, [2, 8, 18, 32, 25, 8, 2]], [96, 'Cm', 'Kiur', 3.50, [2, 8, 18, 32, 25, 9, 2]],
+      [97, 'Bk', 'Berkel', 3.55, [2, 8, 18, 32, 27, 8, 2]], [98, 'Cf', 'Kaliforn', 3.60, [2, 8, 18, 32, 28, 8, 2]], [99, 'Es', 'Einstein', 3.65, [2, 8, 18, 32, 29, 8, 2]],
+      [100, 'Fm', 'Ferm', 3.70, [2, 8, 18, 32, 30, 8, 2]]
+    ];
+
+    const state = {
+      tempo: 1.0,
+      freqTHz: 600,
+      wavelengthNm: 500,
+      intensityPct: 50,
+      elementZ: 55,
+      elementSymbol: 'Cs',
+      elementName: 'Cez',
+      workFunctionEV: 2.14,
+      activeShells: [],
+      electronDrawRadius: 4.5,
+      beamActive: false,
+      stats: {
+        photoelectronsTotal: 0,
+        secondaryPhotonsTotal: 0,
+        scatteredPhotonsTotal: 0,
+        recentPhotoTimestamps: [],
+        lastSecondaryPhoton: null
+      }
+    };
+
+    const simCanvas = document.getElementById('simCanvas');
+    const simCtx = simCanvas.getContext('2d');
+    const graphCanvas = document.getElementById('graphCanvas');
+    const graphCtx = graphCanvas.getContext('2d');
+
+    const ui = {
+      tempoSlider: document.getElementById('tempoSlider'),
+      freqSlider: document.getElementById('freqSlider'),
+      waveSlider: document.getElementById('waveSlider'),
+      intensitySlider: document.getElementById('intensitySlider'),
+      workSlider: document.getElementById('workSlider'),
+      materialSelect: document.getElementById('materialSelect'),
+      elementConfigInfo: document.getElementById('elementConfigInfo'),
+      tempoValue: document.getElementById('tempoValue'),
+      freqValue: document.getElementById('freqValue'),
+      waveValue: document.getElementById('waveValue'),
+      intensityValue: document.getElementById('intensityValue'),
+      workValue: document.getElementById('workValue'),
+      materialSymbol: document.getElementById('materialSymbol'),
+      spectralRangeLabel: document.getElementById('spectralRangeLabel'),
+      btnSinglePhoton: document.getElementById('btnSinglePhoton'),
+      btnToggleBeam: document.getElementById('btnToggleBeam'),
+      beamBtnText: document.getElementById('beamBtnText'),
+      btnResetCounters: document.getElementById('btnResetCounters'),
+      emissionBadge: document.getElementById('emissionBadge'),
+      emissionBadgeText: document.getElementById('emissionBadgeText'),
+      chamberLog: document.getElementById('chamberLog'),
+      chamberRegionTag: document.getElementById('chamberRegionTag'),
+      thresholdReadout: document.getElementById('thresholdReadout'),
+      metricPhotonE: document.getElementById('metricPhotonE'),
+      metricPhotonJ: document.getElementById('metricPhotonJ'),
+      metricEk: document.getElementById('metricEk'),
+      metricSpeed: document.getElementById('metricSpeed'),
+      liveFormula: document.getElementById('liveFormula'),
+      detPhotoCount: document.getElementById('detPhotoCount'),
+      detPhotoDetail: document.getElementById('detPhotoDetail'),
+      detSecCount: document.getElementById('detSecCount'),
+      detSecDetail: document.getElementById('detSecDetail'),
+      detScatCount: document.getElementById('detScatCount'),
+      detScatDetail: document.getElementById('detScatDetail')
+    };
+
+    function getPhotonEnergyEV(wavelengthNm) {
+      return HC_EV_NM / wavelengthNm;
+    }
+
+    function getSpectralInfo(wavelengthNm) {
+      if (wavelengthNm < 380) return { name: 'Ultrafiolet (UV)', short: 'UV (Ultrafiolet)', color: '#a855f7' };
+      if (wavelengthNm < 450) return { name: 'Światło widzialne (Fioletowe)', short: 'Widzialne (Fiolet)', color: '#6366f1' };
+      if (wavelengthNm < 495) return { name: 'Światło widzialne (Niebieskie)', short: 'Widzialne (Niebieski)', color: '#0ea5e9' };
+      if (wavelengthNm < 570) return { name: 'Światło widzialne (Zielone)', short: 'Widzialne (Zielony)', color: '#22c55e' };
+      if (wavelengthNm < 590) return { name: 'Światło widzialne (Żółte)', short: 'Widzialne (Żółty)', color: '#eab308' };
+      if (wavelengthNm < 620) return { name: 'Światło widzialne (Pomarańczowe)', short: 'Widzialne (Pomarańcz)', color: '#f97316' };
+      if (wavelengthNm <= 750) return { name: 'Światło widzialne (Czerwone)', short: 'Widzialne (Czerwony)', color: '#ef4444' };
+      return { name: 'Podczerwień (IR)', short: 'IR (Podczerwień)', color: '#991b1b' };
+    }
+
+    function formatPL(num, decimals = 2) {
+      return num.toFixed(decimals).replace('.', ',');
+    }
+
+    let width = 800;
+    let height = 470;
+    let atomCenter = { x: 480, y: 235 };
+    let detectorRadius = 200;
+
+    let orbitalElectrons = [];
+    let incomingPhotons = [];
+    let photoelectrons = [];
+    let secondaryPhotons = [];
+    let scatteredPhotons = [];
+    let incomingGasElectrons = [];
+    let ambientGasParticles = [];
+    let shockwaves = [];
+
+    function populateElementDropdown() {
+      ui.materialSelect.innerHTML = '';
+      PERIODIC_100.forEach(([z, sym, name, workEV, shells]) => {
+        const opt = document.createElement('option');
+        opt.value = String(z);
+        opt.textContent = `${z}. ${name} (${sym}) — W = ${formatPL(workEV)} eV [${shells.join(', ')}]`;
+        if (z === 55) opt.selected = true;
+        ui.materialSelect.appendChild(opt);
+      });
+      const customOpt = document.createElement('option');
+      customOpt.value = 'custom';
+      customOpt.textContent = 'Własny materiał (ustaw W suwakiem poniżej)';
+      ui.materialSelect.appendChild(customOpt);
+    }
+
+    function selectElement(val) {
+      orbitalElectrons = [];
+      incomingGasElectrons = [];
+
+      let shellCounts = [2, 8, 1];
+      let workEV = state.workFunctionEV;
+
+      if (val !== 'custom') {
+        const z = parseInt(val, 10);
+        const found = PERIODIC_100.find(item => item[0] === z) || PERIODIC_100[54];
+        state.elementZ = found[0];
+        state.elementSymbol = found[1];
+        state.elementName = found[2];
+        workEV = found[3];
+        shellCounts = found[4];
+        state.workFunctionEV = workEV;
+        ui.workSlider.value = workEV.toFixed(2);
+        ui.materialSymbol.textContent = `${state.elementSymbol} (Z = ${state.elementZ})`;
+      } else {
+        state.elementZ = '?';
+        state.elementSymbol = 'X';
+        state.elementName = 'Własny materiał';
+        shellCounts = [2, 8, 4];
+        ui.materialSymbol.textContent = 'Własny materiał';
+      }
+
+      const numShells = shellCounts.length;
+      const valenceName = SHELL_NAMES[numShells - 1];
+      ui.elementConfigInfo.innerHTML = `<span>${shellCounts.map((c, idx) => `${SHELL_NAMES[idx]}(${c})`).join(', ')}</span><span>Walencyjna: ${valenceName}</span>`;
+
+      const minR = numShells === 1 ? 65 : 34;
+      const maxR = numShells <= 2 ? 115 : 146;
+      const stepR = numShells > 1 ? (maxR - minR) / (numShells - 1) : 0;
+
+      const maxCountOnShell = Math.max(...shellCounts);
+      state.electronDrawRadius = maxCountOnShell >= 24 ? 3.2 : (maxCountOnShell >= 14 ? 3.8 : 4.8);
+
+      state.activeShells = shellCounts.map((count, sIdx) => {
+        const levelsFromValence = (numShells - 1) - sIdx;
+        const bindingEV = Number((workEV + levelsFromValence * 1.15).toFixed(2));
+        return {
+          name: SHELL_NAMES[sIdx],
+          count,
+          radius: minR + sIdx * stepR,
+          speed: 2.35 / (1 + sIdx * 0.35),
+          bindingEV
+        };
+      });
+
+      state.activeShells.forEach((shell, sIdx) => {
+        for (let i = 0; i < shell.count; i++) {
+          orbitalElectrons.push({
+            shellIdx: sIdx,
+            shell: shell.name,
+            baseRadius: shell.radius,
+            radius: shell.radius,
+            angle: (i / shell.count) * Math.PI * 2 + sIdx * 0.37,
+            angularSpeed: shell.speed,
+            bindingEV: shell.bindingEV,
+            state: 'bound',
+            vibrateTimer: 0,
+            exciteTimer: 0,
+            exciteMaxTimer: 1.0,
+            excitedDeltaEV: 0
+          });
+        }
+      });
+    }
+
+    function initAmbientGas() {
+      ambientGasParticles = [];
+      for (let i = 0; i < 24; i++) {
+        ambientGasParticles.push({
+          x: Math.random() * 800,
+          y: Math.random() * 470,
+          vx: (Math.random() - 0.5) * 18,
+          vy: (Math.random() - 0.5) * 18,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function resizeCanvases() {
+      const simContainer = document.getElementById('simContainer');
+      const dpr = window.devicePixelRatio || 1;
+      width = simContainer.clientWidth;
+      height = simContainer.clientHeight;
+      simCanvas.width = Math.floor(width * dpr);
+      simCanvas.height = Math.floor(height * dpr);
+      simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      atomCenter.x = width * 0.60;
+      atomCenter.y = height * 0.49;
+      detectorRadius = Math.min(width * 0.37, height * 0.44);
+
+      const graphContainer = document.getElementById('graphContainer');
+      const gW = graphContainer.clientWidth;
+      const gH = graphContainer.clientHeight;
+      graphCanvas.width = Math.floor(gW * dpr);
+      graphCanvas.height = Math.floor(gH * dpr);
+      graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function updatePhysicsAndUI() {
+      const photonEV = getPhotonEnergyEV(state.wavelengthNm);
+      const photonJ = photonEV * EV_TO_J;
+      const W = state.workFunctionEV;
+
+      const thresholdFreqTHz = (W * EV_TO_J / H_PLANCK_J) / 1e12;
+      const thresholdWaveNm = HC_EV_NM / W;
+      const exciteMinEV = Math.max(0.45, W * 0.35);
+
+      const isAboveThreshold = photonEV >= W;
+      const canExcite = !isAboveThreshold && photonEV >= exciteMinEV;
+      const ekMaxEV = isAboveThreshold ? (photonEV - W) : 0;
+      const ekMaxJ = ekMaxEV * EV_TO_J;
+      const speedKmS = isAboveThreshold ? (Math.sqrt((2 * ekMaxJ) / M_ELECTRON) / 1000) : 0;
+
+      const spec = getSpectralInfo(state.wavelengthNm);
+
+      ui.tempoValue.textContent = `${formatPL(state.tempo, 2)}×`;
+      ui.freqValue.textContent = `${Math.round(state.freqTHz)} THz`;
+      ui.waveValue.textContent = `${Math.round(state.wavelengthNm)} nm`;
+      const photonsPerSec = Math.round((state.intensityPct / 100) * 20);
+      ui.intensityValue.textContent = `${state.intensityPct}% (${photonsPerSec} fot./s)`;
+      ui.workValue.textContent = `${formatPL(W, 2)} eV`;
+
+      ui.spectralRangeLabel.textContent = spec.name;
+      ui.spectralRangeLabel.style.color = spec.color;
+      ui.chamberRegionTag.textContent = spec.short;
+      ui.chamberRegionTag.style.color = spec.color;
+
+      ui.thresholdReadout.textContent = `Próg (${state.elementSymbol}): f₀ = ${Math.round(thresholdFreqTHz)} THz (λ₀ = ${Math.round(thresholdWaveNm)} nm)`;
+
+      ui.metricPhotonE.textContent = `${formatPL(photonEV, 2)} eV`;
+      ui.metricPhotonE.style.color = spec.color;
+      ui.metricPhotonJ.textContent = `${formatPL(photonJ * 1e19, 2)} × 10⁻¹⁹ J`;
+
+      ui.metricEk.textContent = `${formatPL(ekMaxEV, 2)} eV`;
+      ui.metricEk.style.color = isAboveThreshold ? 'var(--accent-emerald)' : (canExcite ? 'var(--accent-violet)' : 'var(--accent-rose)');
+      ui.metricSpeed.textContent = isAboveThreshold ? `v = ${Math.round(speedKmS)} km/s` : (canExcite ? 'wzbudzenie (bez wybicia)' : 'v = 0 km/s (brak emisji)');
+
+      if (isAboveThreshold) {
+        ui.emissionBadge.className = 'status-pill active-em';
+        ui.emissionBadgeText.textContent = `FOTOEMISJA AKTYWNA (${state.elementSymbol}): E (${formatPL(photonEV)} eV) ≥ W (${formatPL(W)} eV)`;
+        ui.liveFormula.innerHTML = `Bilans Einsteina (${state.elementSymbol}): h&middot;f = W + E<sub>k,max</sub> &rarr; <span style="color:${spec.color}">${formatPL(photonEV)} eV</span> = <span style="color:var(--accent-amber)">${formatPL(W)} eV</span> + <span style="color:var(--accent-emerald)"><strong>${formatPL(ekMaxEV)} eV</strong></span>`;
+      } else if (canExcite) {
+        ui.emissionBadge.className = 'status-pill excited-em';
+        ui.emissionBadgeText.textContent = `WZBUDZENIE I POWRÓT (${state.elementSymbol}): brak wybicia, możliwy skok na wyższą orbitę`;
+        ui.liveFormula.innerHTML = `Poniżej progu wybicia (${formatPL(photonEV)} eV &lt; ${formatPL(W)} eV): foton może pobudzić elektron na wyższą orbitę; po powrocie emituje foton wtórny.`;
+      } else {
+        ui.emissionBadge.className = 'status-pill inactive-em';
+        ui.emissionBadgeText.textContent = `PONIŻEJ PROGU (${state.elementSymbol}): E (${formatPL(photonEV)} eV) za mała na wybicie i wzbudzenie`;
+        ui.liveFormula.innerHTML = `Za niska energia fotonu (${formatPL(photonEV)} eV) dla <strong>${state.elementSymbol}</strong> &rarr; <span style="color:var(--accent-rose)">dominuje rozpraszanie fotonów.</span>`;
+      }
+
+      updateDetectorUI();
+      drawEinsteinGraph();
+    }
+
+    function updateDetectorUI() {
+      const now = performance.now();
+      state.stats.recentPhotoTimestamps = state.stats.recentPhotoTimestamps.filter(t => now - t < 1500);
+      const ratePerSec = state.stats.recentPhotoTimestamps.length / 1.5;
+      const currentNA = ratePerSec * 1.6;
+      const photonEV = getPhotonEnergyEV(state.wavelengthNm);
+      const ekMax = Math.max(0, photonEV - state.workFunctionEV);
+
+      ui.detPhotoCount.textContent = `${state.stats.photoelectronsTotal} szt.`;
+      ui.detPhotoDetail.textContent = `E_k,max = ${formatPL(ekMax)} eV | Fotoprąd I ≈ ${formatPL(currentNA, 2)} nA`;
+
+      ui.detSecCount.textContent = `${state.stats.secondaryPhotonsTotal} szt.`;
+      if (state.stats.lastSecondaryPhoton) {
+        const sp = state.stats.lastSecondaryPhoton;
+        ui.detSecDetail.textContent = `Ostatni: ΔE = ${formatPL(sp.energyEV)} eV (λ = ${Math.round(sp.wavelengthNm)} nm, ${sp.label})`;
+      } else {
+        ui.detSecDetail.textContent = 'Brak zarejestrowanych fotonów wtórnych';
+      }
+
+      ui.detScatCount.textContent = `${state.stats.scatteredPhotonsTotal} szt.`;
+    }
+
+    function spawnPhoton() {
+      const spec = getSpectralInfo(state.wavelengthNm);
+      const photonEV = getPhotonEnergyEV(state.wavelengthNm);
+      const spreadY = (Math.random() - 0.5) * 165;
+
+      incomingPhotons.push({
+        x: 48,
+        y: atomCenter.y + spreadY,
+        vx: 360,
+        vy: 0,
+        wavelengthNm: state.wavelengthNm,
+        energyEV: photonEV,
+        color: spec.color,
+        wavePhase: Math.random() * Math.PI * 2,
+        handled: false
+      });
+    }
+
+    function handlePhotonElectronInteraction(photon, electron) {
+      photon.handled = true;
+      const bindingEnergy = electron.bindingEV;
+      const ex = atomCenter.x + Math.cos(electron.angle) * electron.radius;
+      const ey = atomCenter.y + Math.sin(electron.angle) * electron.radius;
+
+      if (photon.energyEV >= bindingEnergy) {
+        const ekEV = photon.energyEV - bindingEnergy;
+        electron.state = 'hole';
+
+        const visualSpeed = 135 + Math.sqrt(ekEV) * 145;
+        const ejectAngle = (Math.random() - 0.5) * 1.35;
+
+        photoelectrons.push({
+          x: ex,
+          y: ey,
+          vx: Math.cos(ejectAngle) * visualSpeed,
+          vy: Math.sin(ejectAngle) * visualSpeed,
+          ekEV,
+          trail: [{ x: ex, y: ey }]
+        });
+
+        shockwaves.push({ x: ex, y: ey, radius: 5, maxRadius: 34, color: '#10b981', alpha: 0.95 });
+        state.stats.photoelectronsTotal++;
+        state.stats.recentPhotoTimestamps.push(performance.now());
+
+        ui.chamberLog.innerHTML = `<span style="color:#6ee7b7">Wybito fotoelektron z ${state.elementSymbol} (${electron.shell})!</span> E<sub>k</sub> = ${formatPL(ekEV)} eV.`;
+
+        const hasUpperDonor = orbitalElectrons.some(e => e.shellIdx > electron.shellIdx && e.state === 'bound');
+        if (hasUpperDonor && Math.random() < 0.65) {
+          scheduleOrbitalCascade(electron);
+        } else {
+          scheduleElectronGasFill(electron);
+        }
+        updateDetectorUI();
+        return;
+      }
+
+      const minExciteEV = Math.max(0.45, state.workFunctionEV * 0.35);
+      if (photon.energyEV >= minExciteEV) {
+        const excitedRadius = Math.min(detectorRadius - 18, electron.baseRadius + 24);
+        const deltaEV = Number(Math.min(photon.energyEV, Math.max(0.5, bindingEnergy * 0.5)).toFixed(2));
+
+        electron.state = 'excited';
+        electron.radius = excitedRadius;
+        electron.exciteMaxTimer = 1.0;
+        electron.exciteTimer = electron.exciteMaxTimer;
+        electron.excitedDeltaEV = deltaEV;
+
+        shockwaves.push({ x: ex, y: ey, radius: 4, maxRadius: 28, color: '#a855f7', alpha: 0.9 });
+        ui.chamberLog.innerHTML = `<span style="color:#d8b4fe">Wzbudzenie w ${state.elementSymbol} (${electron.shell}):</span> elektron skacze na wyższą orbitę, po chwili wróci i wyemituje foton.`;
+        return;
+      }
+
+      electron.state = 'vibrating';
+      electron.vibrateTimer = 0.45;
+      state.stats.scatteredPhotonsTotal++;
+
+      const scatterAngle = (Math.random() > 0.5 ? 1 : -1) * (0.45 + Math.random() * 1.1);
+      scatteredPhotons.push({
+        x: ex,
+        y: ey,
+        vx: Math.cos(scatterAngle) * 340,
+        vy: Math.sin(scatterAngle) * 340,
+        color: photon.color,
+        wavePhase: 0,
+        alpha: 1.0
+      });
+
+      shockwaves.push({ x: ex, y: ey, radius: 4, maxRadius: 24, color: '#f43f5e', alpha: 0.85 });
+      ui.chamberLog.innerHTML = `<span style="color:#fda4af">Rozproszenie (${state.elementSymbol}):</span> energia fotonu (${formatPL(photon.energyEV)} eV) za mała na wybicie i wzbudzenie.`;
+      updateDetectorUI();
+    }
+
+    function scheduleElectronGasFill(targetElectron) {
+      const delay = 220 / Math.max(0.1, state.tempo);
+      setTimeout(() => {
+        if (targetElectron.state !== 'hole') return;
+        const entryAngle = Math.random() * Math.PI * 2;
+        const startDist = Math.max(detectorRadius * 1.18, 225);
+        const startX = atomCenter.x + Math.cos(entryAngle) * startDist;
+        const startY = atomCenter.y + Math.sin(entryAngle) * startDist;
+        const ctrlAngle = entryAngle + (Math.random() > 0.5 ? 0.35 : -0.35);
+        const ctrlDist = (startDist + targetElectron.baseRadius) * 0.52;
+
+        incomingGasElectrons.push({
+          x: startX,
+          y: startY,
+          ctrlX: atomCenter.x + Math.cos(ctrlAngle) * ctrlDist,
+          ctrlY: atomCenter.y + Math.sin(ctrlAngle) * ctrlDist,
+          targetElectron,
+          progress: 0,
+          startX,
+          startY,
+          trail: [],
+          emitDeltaEV: Math.max(0.45, targetElectron.bindingEV * 0.4),
+          label: `chmura e⁻ (${state.elementSymbol})`
+        });
+      }, delay);
+    }
+
+    function scheduleOrbitalCascade(targetElectron) {
+      const delay = 300 / Math.max(0.1, state.tempo);
+      setTimeout(() => {
+        if (targetElectron.state !== 'hole') return;
+
+        let donor = null;
+        for (let s = targetElectron.shellIdx + 1; s < state.activeShells.length; s++) {
+          donor = orbitalElectrons.find(e => e.shellIdx === s && e.state === 'bound');
+          if (donor) break;
+        }
+
+        if (donor) {
+          const donorX = atomCenter.x + Math.cos(donor.angle) * donor.radius;
+          const donorY = atomCenter.y + Math.sin(donor.angle) * donor.radius;
+          const deltaEV = Math.max(0.35, targetElectron.bindingEV - donor.bindingEV);
+          const emittedWaveNm = HC_EV_NM / deltaEV;
+
+          donor.state = 'hole';
+          donor.radius = donor.baseRadius;
+          targetElectron.state = 'bound';
+          targetElectron.radius = targetElectron.baseRadius;
+          targetElectron.angle = donor.angle;
+
+          emitSecondaryPhoton(donorX, donorY, deltaEV, emittedWaveNm, `${state.elementSymbol}: ${donor.shell}→${targetElectron.shell}`);
+          scheduleOrbitalCascade(donor);
+        } else {
+          scheduleElectronGasFill(targetElectron);
+        }
+      }, delay);
+    }
+
+    function emitSecondaryPhoton(x, y, deltaEV, wavelengthNm, label) {
+      const angle = (Math.random() - 0.5) * Math.PI * 1.6;
+      secondaryPhotons.push({
+        x,
+        y,
+        vx: Math.cos(angle) * 290,
+        vy: Math.sin(angle) * 290,
+        color: '#f59e0b',
+        wavePhase: 0,
+        energyEV: deltaEV,
+        wavelengthNm
+      });
+
+      shockwaves.push({ x, y, radius: 3, maxRadius: 30, color: '#f59e0b', alpha: 0.9 });
+      state.stats.secondaryPhotonsTotal++;
+      state.stats.lastSecondaryPhoton = { energyEV: deltaEV, wavelengthNm, label };
+      ui.chamberLog.innerHTML = `<span style="color:#fcd34d">Foton wtórny (${label}):</span> &Delta;E = ${formatPL(deltaEV)} eV (&lambda; = ${Math.round(wavelengthNm)} nm).`;
+      updateDetectorUI();
+    }
+
+    let lastTime = performance.now();
+    let beamAccumulator = 0;
+
+    function updateSimulation(dt) {
+      const simDt = dt * state.tempo;
+
+      if (state.beamActive) {
+        const photonsPerSecond = (state.intensityPct / 100) * 18;
+        beamAccumulator += simDt * photonsPerSecond;
+        while (beamAccumulator >= 1) {
+          spawnPhoton();
+          beamAccumulator -= 1;
+        }
+      }
+
+      for (const p of ambientGasParticles) {
+        p.x += p.vx * simDt;
+        p.y += p.vy * simDt;
+        p.phase += 1.4 * simDt;
+        if (p.x < 0) p.x = width;
+        if (p.x > width) p.x = 0;
+        if (p.y < 0) p.y = height;
+        if (p.y > height) p.y = 0;
+      }
+
+      for (const el of orbitalElectrons) {
+        el.angle += el.angularSpeed * simDt;
+
+        if (el.state === 'vibrating') {
+          el.vibrateTimer -= simDt;
+          if (el.vibrateTimer <= 0) {
+            el.state = 'bound';
+            el.radius = el.baseRadius;
+          }
+        } else if (el.state === 'excited') {
+          el.exciteTimer -= simDt;
+          const progress = 1 - Math.max(0, el.exciteTimer / el.exciteMaxTimer);
+          const targetR = Math.min(detectorRadius - 18, el.baseRadius + 24);
+          el.radius = progress < 0.5
+            ? el.baseRadius + (targetR - el.baseRadius) * (progress * 2)
+            : targetR - (targetR - el.baseRadius) * ((progress - 0.5) * 2);
+
+          if (el.exciteTimer <= 0) {
+            el.state = 'bound';
+            el.radius = el.baseRadius;
+            const ex = atomCenter.x + Math.cos(el.angle) * el.radius;
+            const ey = atomCenter.y + Math.sin(el.angle) * el.radius;
+            const dE = el.excitedDeltaEV || 1.2;
+            emitSecondaryPhoton(ex, ey, dE, HC_EV_NM / dE, `${state.elementSymbol}: powrót (${el.shell})`);
+          }
+        }
+      }
+
+      for (let i = incomingPhotons.length - 1; i >= 0; i--) {
+        const ph = incomingPhotons[i];
+        ph.x += ph.vx * simDt;
+        ph.y += ph.vy * simDt;
+        ph.wavePhase += 18 * simDt;
+
+        if (!ph.handled) {
+          for (const el of orbitalElectrons) {
+            if (el.state !== 'bound') continue;
+            const ex = atomCenter.x + Math.cos(el.angle) * el.radius;
+            const ey = atomCenter.y + Math.sin(el.angle) * el.radius;
+            if (Math.hypot(ph.x - ex, ph.y - ey) < 14) {
+              handlePhotonElectronInteraction(ph, el);
+              break;
+            }
+          }
+        }
+
+        if (ph.handled || ph.x > width + 30) {
+          incomingPhotons.splice(i, 1);
+        }
+      }
+
+      for (let i = photoelectrons.length - 1; i >= 0; i--) {
+        const pe = photoelectrons[i];
+        pe.x += pe.vx * simDt;
+        pe.y += pe.vy * simDt;
+        pe.trail.push({ x: pe.x, y: pe.y });
+        if (pe.trail.length > 16) pe.trail.shift();
+
+        if (Math.hypot(pe.x - atomCenter.x, pe.y - atomCenter.y) >= detectorRadius) {
+          shockwaves.push({ x: pe.x, y: pe.y, radius: 3, maxRadius: 20, color: '#10b981', alpha: 0.8 });
+          photoelectrons.splice(i, 1);
+        }
+      }
+
+      for (let i = secondaryPhotons.length - 1; i >= 0; i--) {
+        const sp = secondaryPhotons[i];
+        sp.x += sp.vx * simDt;
+        sp.y += sp.vy * simDt;
+        sp.wavePhase += 20 * simDt;
+
+        if (Math.hypot(sp.x - atomCenter.x, sp.y - atomCenter.y) >= detectorRadius) {
+          shockwaves.push({ x: sp.x, y: sp.y, radius: 3, maxRadius: 18, color: '#f59e0b', alpha: 0.8 });
+          secondaryPhotons.splice(i, 1);
+        }
+      }
+
+      for (let i = scatteredPhotons.length - 1; i >= 0; i--) {
+        const sc = scatteredPhotons[i];
+        sc.x += sc.vx * simDt;
+        sc.y += sc.vy * simDt;
+        sc.wavePhase += 18 * simDt;
+        sc.alpha -= simDt * 0.7;
+
+        if (Math.hypot(sc.x - atomCenter.x, sc.y - atomCenter.y) >= detectorRadius || sc.alpha <= 0) {
+          scatteredPhotons.splice(i, 1);
+        }
+      }
+
+      for (let i = incomingGasElectrons.length - 1; i >= 0; i--) {
+        const ge = incomingGasElectrons[i];
+        ge.progress += simDt * 1.35;
+        const target = ge.targetElectron;
+        const tx = atomCenter.x + Math.cos(target.angle) * target.radius;
+        const ty = atomCenter.y + Math.sin(target.angle) * target.radius;
+        const t = Math.min(1, ge.progress);
+        const eased = 1 - Math.pow(1 - t, 2.2);
+        const inv = 1 - eased;
+
+        ge.x = inv * inv * ge.startX + 2 * inv * eased * ge.ctrlX + eased * eased * tx;
+        ge.y = inv * inv * ge.startY + 2 * inv * eased * ge.ctrlY + eased * eased * ty;
+        ge.trail.push({ x: ge.x, y: ge.y, alpha: Math.min(1, t * 1.4) });
+        if (ge.trail.length > 14) ge.trail.shift();
+
+        if (ge.progress >= 1) {
+          target.state = 'bound';
+          target.radius = target.baseRadius;
+          shockwaves.push({ x: tx, y: ty, radius: 2, maxRadius: 18, color: '#7dd3fc', alpha: 0.75 });
+          emitSecondaryPhoton(tx, ty, ge.emitDeltaEV, HC_EV_NM / ge.emitDeltaEV, ge.label);
+          incomingGasElectrons.splice(i, 1);
+        }
+      }
+
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.radius += (sw.maxRadius - sw.radius) * 7 * simDt;
+        sw.alpha -= simDt * 1.8;
+        if (sw.alpha <= 0) shockwaves.splice(i, 1);
+      }
+    }
+
+    function drawWavePacket(ctx, x, y, vx, vy, color, phase, length = 34, amplitude = 5) {
+      const angle = Math.atan2(vy, vx);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 10;
+
+      const steps = 24;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const px = -length + u * length;
+        const envelope = Math.sin(u * Math.PI);
+        const py = Math.sin(u * Math.PI * 4 - phase) * amplitude * envelope;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.fillStyle = '#ffffff';
+      ctx.arc(0, 0, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function renderSimulation(now) {
+      simCtx.clearRect(0, 0, width, height);
+
+      simCtx.strokeStyle = 'rgba(56, 189, 248, 0.045)';
+      simCtx.lineWidth = 1;
+      for (let gx = 0; gx < width; gx += 36) {
+        simCtx.beginPath(); simCtx.moveTo(gx, 0); simCtx.lineTo(gx, height); simCtx.stroke();
+      }
+      for (let gy = 0; gy < height; gy += 36) {
+        simCtx.beginPath(); simCtx.moveTo(0, gy); simCtx.lineTo(width, gy); simCtx.stroke();
+      }
+
+      for (const p of ambientGasParticles) {
+        const tw = 0.08 + 0.07 * Math.sin(p.phase);
+        simCtx.beginPath();
+        simCtx.fillStyle = `rgba(186, 230, 253, ${tw.toFixed(3)})`;
+        simCtx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+        simCtx.fill();
+      }
+
+      simCtx.save();
+      simCtx.beginPath();
+      simCtx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+      simCtx.lineWidth = 2;
+      simCtx.setLineDash([6, 6]);
+      simCtx.arc(atomCenter.x, atomCenter.y, detectorRadius, 0, Math.PI * 2);
+      simCtx.stroke();
+      simCtx.setLineDash([]);
+      simCtx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+      simCtx.font = '600 10px Inter, sans-serif';
+      simCtx.fillText(`DETEKTOR • TARCZA: ${state.elementName.toUpperCase()} (${state.elementSymbol}, Z=${state.elementZ})`, atomCenter.x - 145, atomCenter.y - detectorRadius - 8);
+      simCtx.restore();
+
+      const emitterX = 18;
+      const emitterY = atomCenter.y;
+      simCtx.save();
+      simCtx.fillStyle = '#1e293b';
+      simCtx.strokeStyle = '#475569';
+      simCtx.lineWidth = 1.5;
+      simCtx.beginPath();
+      simCtx.roundRect(emitterX - 10, emitterY - 46, 36, 92, 8);
+      simCtx.fill();
+      simCtx.stroke();
+
+      const spec = getSpectralInfo(state.wavelengthNm);
+      simCtx.fillStyle = spec.color;
+      simCtx.shadowColor = spec.color;
+      simCtx.shadowBlur = state.beamActive ? 16 : 6;
+      simCtx.beginPath();
+      simCtx.roundRect(emitterX + 22, emitterY - 34, 8, 68, 4);
+      simCtx.fill();
+      simCtx.shadowBlur = 0;
+      simCtx.fillStyle = '#94a3b8';
+      simCtx.font = '700 10px JetBrains Mono, monospace';
+      simCtx.fillText('ŹRÓDŁO', emitterX - 8, emitterY - 54);
+      simCtx.fillText('h·f', emitterX - 1, emitterY + 58);
+      simCtx.restore();
+
+      for (const sh of state.activeShells) {
+        simCtx.beginPath();
+        simCtx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        simCtx.lineWidth = 1.1;
+        simCtx.arc(atomCenter.x, atomCenter.y, sh.radius, 0, Math.PI * 2);
+        simCtx.stroke();
+        simCtx.fillStyle = 'rgba(148, 163, 184, 0.58)';
+        simCtx.font = '9.5px JetBrains Mono, monospace';
+        simCtx.fillText(`${sh.name}`, atomCenter.x - 4, atomCenter.y - sh.radius - 3);
+      }
+
+      const pulse = 1 + Math.sin(now * 0.005) * 0.06;
+      const coreGrad = simCtx.createRadialGradient(atomCenter.x, atomCenter.y, 2, atomCenter.x, atomCenter.y, 23 * pulse);
+      coreGrad.addColorStop(0, '#fca5a5');
+      coreGrad.addColorStop(0.45, '#ef4444');
+      coreGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      simCtx.beginPath();
+      simCtx.fillStyle = coreGrad;
+      simCtx.arc(atomCenter.x, atomCenter.y, 23 * pulse, 0, Math.PI * 2);
+      simCtx.fill();
+
+      simCtx.beginPath();
+      simCtx.fillStyle = '#dc2626';
+      simCtx.arc(atomCenter.x, atomCenter.y, 12, 0, Math.PI * 2);
+      simCtx.fill();
+
+      simCtx.fillStyle = '#fff';
+      simCtx.font = '700 9.5px Inter, sans-serif';
+      simCtx.textAlign = 'center';
+      simCtx.textBaseline = 'middle';
+      simCtx.fillText(state.elementSymbol, atomCenter.x, atomCenter.y);
+      simCtx.textAlign = 'left';
+      simCtx.textBaseline = 'alphabetic';
+
+      const rEl = state.electronDrawRadius;
+      for (const el of orbitalElectrons) {
+        let ex = atomCenter.x + Math.cos(el.angle) * el.radius;
+        let ey = atomCenter.y + Math.sin(el.angle) * el.radius;
+        if (el.state === 'vibrating') {
+          ex += (Math.random() - 0.5) * 5;
+          ey += (Math.random() - 0.5) * 5;
+        }
+        if (el.state === 'hole') {
+          simCtx.save();
+          simCtx.beginPath();
+          simCtx.strokeStyle = 'rgba(245, 158, 11, 0.9)';
+          simCtx.lineWidth = 1.4;
+          simCtx.setLineDash([2, 2]);
+          simCtx.arc(ex, ey, rEl + 1.2, 0, Math.PI * 2);
+          simCtx.stroke();
+          simCtx.restore();
+        } else {
+          simCtx.save();
+          simCtx.beginPath();
+          let elColor = '#38bdf8';
+          let glowR = 7;
+          if (el.state === 'vibrating') elColor = '#fb7185';
+          else if (el.state === 'excited') { elColor = '#a855f7'; glowR = 13; }
+          simCtx.fillStyle = elColor;
+          simCtx.shadowColor = elColor;
+          simCtx.shadowBlur = glowR;
+          simCtx.arc(ex, ey, el.state === 'excited' ? rEl + 1.3 : rEl, 0, Math.PI * 2);
+          simCtx.fill();
+          simCtx.restore();
+        }
+      }
+
+      // Efektowny dolot malutkiego, półprzezroczystego elektronu z oddali
+      for (const ge of incomingGasElectrons) {
+        const t = Math.min(1, ge.progress);
+        const opacity = Math.pow(t, 0.85) * 0.78;
+        const radius = 1.6 + t * 2.1;
+
+        if (ge.trail.length > 1) {
+          for (let k = 1; k < ge.trail.length; k++) {
+            const p0 = ge.trail[k - 1];
+            const p1 = ge.trail[k];
+            const segAlpha = (k / ge.trail.length) * opacity * 0.42;
+            simCtx.save();
+            simCtx.beginPath();
+            simCtx.strokeStyle = `rgba(125, 211, 252, ${segAlpha.toFixed(3)})`;
+            simCtx.lineWidth = 1.4;
+            simCtx.moveTo(p0.x, p0.y);
+            simCtx.lineTo(p1.x, p1.y);
+            simCtx.stroke();
+            simCtx.restore();
+          }
+        }
+
+        simCtx.save();
+        const halo = simCtx.createRadialGradient(ge.x, ge.y, 0.5, ge.x, ge.y, radius * 3.2);
+        halo.addColorStop(0, `rgba(186, 230, 253, ${opacity.toFixed(3)})`);
+        halo.addColorStop(0.55, `rgba(56, 189, 248, ${(opacity * 0.45).toFixed(3)})`);
+        halo.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        simCtx.beginPath();
+        simCtx.fillStyle = halo;
+        simCtx.arc(ge.x, ge.y, radius * 3.2, 0, Math.PI * 2);
+        simCtx.fill();
+
+        simCtx.beginPath();
+        simCtx.fillStyle = `rgba(224, 242, 254, ${opacity.toFixed(3)})`;
+        simCtx.arc(ge.x, ge.y, radius, 0, Math.PI * 2);
+        simCtx.fill();
+        simCtx.restore();
+      }
+
+      for (const ph of incomingPhotons) drawWavePacket(simCtx, ph.x, ph.y, ph.vx, ph.vy, ph.color, ph.wavePhase, 36, 5.5);
+      for (const sp of secondaryPhotons) drawWavePacket(simCtx, sp.x, sp.y, sp.vx, sp.vy, sp.color, sp.wavePhase, 28, 4.5);
+      for (const sc of scatteredPhotons) {
+        simCtx.save();
+        simCtx.globalAlpha = Math.max(0, sc.alpha);
+        drawWavePacket(simCtx, sc.x, sc.y, sc.vx, sc.vy, sc.color, sc.wavePhase, 26, 4);
+        simCtx.restore();
+      }
+
+      for (const pe of photoelectrons) {
+        if (pe.trail.length > 1) {
+          simCtx.save();
+          simCtx.beginPath();
+          simCtx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+          simCtx.lineWidth = 2.5;
+          for (let i = 0; i < pe.trail.length; i++) {
+            const pt = pe.trail[i];
+            if (i === 0) simCtx.moveTo(pt.x, pt.y);
+            else simCtx.lineTo(pt.x, pt.y);
+          }
+          simCtx.stroke();
+          simCtx.restore();
+        }
+        simCtx.save();
+        simCtx.beginPath();
+        simCtx.fillStyle = '#10b981';
+        simCtx.shadowColor = '#10b981';
+        simCtx.shadowBlur = 14;
+        simCtx.arc(pe.x, pe.y, 6, 0, Math.PI * 2);
+        simCtx.fill();
+        simCtx.fillStyle = '#fff';
+        simCtx.font = '700 9px JetBrains Mono, monospace';
+        simCtx.fillText(`e⁻ (${formatPL(pe.ekEV, 1)}eV)`, pe.x + 8, pe.y - 5);
+        simCtx.restore();
+      }
+
+      for (const sw of shockwaves) {
+        simCtx.save();
+        simCtx.beginPath();
+        simCtx.strokeStyle = sw.color;
+        simCtx.globalAlpha = Math.max(0, sw.alpha);
+        simCtx.lineWidth = 2;
+        simCtx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        simCtx.stroke();
+        simCtx.restore();
+      }
+    }
+
+    function drawEinsteinGraph() {
+      const gW = graphCanvas.clientWidth;
+      const gH = graphCanvas.clientHeight;
+      graphCtx.clearRect(0, 0, gW, gH);
+
+      const pad = { left: 46, right: 20, top: 18, bottom: 28 };
+      const plotW = gW - pad.left - pad.right;
+      const plotH = gH - pad.top - pad.bottom;
+      const fMin = 200, fMax = 2600, ekMaxAxis = 9.0;
+
+      const toX = f => pad.left + ((f - fMin) / (fMax - fMin)) * plotW;
+      const toY = ek => pad.top + plotH - (ek / ekMaxAxis) * plotH;
+
+      graphCtx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      graphCtx.lineWidth = 1;
+      for (let ek = 0; ek <= 8; ek += 2) {
+        const y = toY(ek);
+        graphCtx.beginPath(); graphCtx.moveTo(pad.left, y); graphCtx.lineTo(gW - pad.right, y); graphCtx.stroke();
+        graphCtx.fillStyle = '#64748b'; graphCtx.font = '10px JetBrains Mono, monospace';
+        graphCtx.fillText(`${ek} eV`, 6, y + 3);
+      }
+
+      for (let f = 500; f <= 2500; f += 500) {
+        const x = toX(f);
+        graphCtx.beginPath(); graphCtx.moveTo(x, pad.top); graphCtx.lineTo(x, pad.top + plotH); graphCtx.stroke();
+        graphCtx.fillStyle = '#64748b'; graphCtx.font = '10px JetBrains Mono, monospace';
+        graphCtx.fillText(`${f}`, x - 14, gH - 8);
+      }
+
+      graphCtx.fillStyle = '#94a3b8'; graphCtx.font = '10px Inter, sans-serif';
+      graphCtx.fillText('f [THz]', gW - 44, gH - 8);
+
+      const f0THz = (state.workFunctionEV * EV_TO_J / H_PLANCK_J) / 1e12;
+      const ekAtFMax = Math.max(0, ((H_PLANCK_J * fMax * 1e12) / EV_TO_J) - state.workFunctionEV);
+
+      graphCtx.save();
+      graphCtx.beginPath();
+      graphCtx.strokeStyle = '#38bdf8';
+      graphCtx.lineWidth = 2.5;
+      graphCtx.moveTo(toX(fMin), toY(0));
+      graphCtx.lineTo(toX(Math.min(fMax, Math.max(fMin, f0THz))), toY(0));
+      if (f0THz < fMax) graphCtx.lineTo(toX(fMax), toY(ekAtFMax));
+      graphCtx.stroke();
+      graphCtx.restore();
+
+      if (f0THz >= fMin && f0THz <= fMax) {
+        const x0 = toX(f0THz), y0 = toY(0);
+        graphCtx.beginPath(); graphCtx.fillStyle = '#f59e0b'; graphCtx.arc(x0, y0, 4.5, 0, Math.PI * 2); graphCtx.fill();
+        graphCtx.fillStyle = '#fbbf24'; graphCtx.font = '700 10px JetBrains Mono, monospace';
+        graphCtx.fillText(`f₀(${state.elementSymbol})=${Math.round(f0THz)}`, x0 - 24, y0 - 8);
+      }
+
+      const currentPhotonEV = getPhotonEnergyEV(state.wavelengthNm);
+      const currentEk = Math.max(0, currentPhotonEV - state.workFunctionEV);
+      const curX = toX(state.freqTHz);
+      const curY = toY(Math.min(ekMaxAxis, currentEk));
+
+      graphCtx.save();
+      graphCtx.setLineDash([3, 3]);
+      graphCtx.strokeStyle = currentEk > 0 ? 'rgba(16, 185, 129, 0.5)' : 'rgba(244, 63, 94, 0.5)';
+      graphCtx.beginPath(); graphCtx.moveTo(curX, toY(0)); graphCtx.lineTo(curX, curY); graphCtx.lineTo(pad.left, curY); graphCtx.stroke();
+      graphCtx.restore();
+
+      graphCtx.beginPath();
+      graphCtx.fillStyle = currentEk > 0 ? '#10b981' : '#f43f5e';
+      graphCtx.shadowColor = currentEk > 0 ? '#10b981' : '#f43f5e';
+      graphCtx.shadowBlur = 10;
+      graphCtx.arc(curX, curY, 6, 0, Math.PI * 2);
+      graphCtx.fill();
+      graphCtx.shadowBlur = 0;
+    }
+
+    ui.tempoSlider.addEventListener('input', e => { state.tempo = parseFloat(e.target.value); updatePhysicsAndUI(); });
+    ui.freqSlider.addEventListener('input', e => {
+      const fTHz = parseFloat(e.target.value);
+      state.freqTHz = fTHz;
+      state.wavelengthNm = Math.min(1000, Math.max(120, (C_LIGHT / (fTHz * 1e12)) * 1e9));
+      ui.waveSlider.value = Math.round(state.wavelengthNm);
+      updatePhysicsAndUI();
+    });
+    ui.waveSlider.addEventListener('input', e => {
+      const lambdaNm = parseFloat(e.target.value);
+      state.wavelengthNm = lambdaNm;
+      state.freqTHz = Math.min(2500, Math.max(300, (C_LIGHT / (lambdaNm * 1e-9)) / 1e12));
+      ui.freqSlider.value = Math.round(state.freqTHz);
+      updatePhysicsAndUI();
+    });
+    ui.intensitySlider.addEventListener('input', e => { state.intensityPct = parseInt(e.target.value, 10); updatePhysicsAndUI(); });
+    ui.materialSelect.addEventListener('change', e => {
+      selectElement(e.target.value);
+      updatePhysicsAndUI();
+      if (e.target.value !== 'custom') {
+        ui.chamberLog.innerHTML = `Załadowano tarczę: <strong>${state.elementName} (${state.elementSymbol}, Z=${state.elementZ})</strong>, W = ${formatPL(state.workFunctionEV)} eV.`;
+      }
+    });
+    ui.workSlider.addEventListener('input', e => {
+      state.workFunctionEV = parseFloat(e.target.value);
+      ui.materialSelect.value = 'custom';
+      selectElement('custom');
+      updatePhysicsAndUI();
+    });
+    ui.btnSinglePhoton.addEventListener('click', spawnPhoton);
+    ui.btnToggleBeam.addEventListener('click', () => {
+      state.beamActive = !state.beamActive;
+      ui.btnToggleBeam.classList.toggle('active', state.beamActive);
+      ui.beamBtnText.textContent = state.beamActive ? 'Wiązka ciągła: WŁ' : 'Wiązka ciągła: WYŁ';
+      if (state.beamActive) spawnPhoton();
+    });
+    ui.btnResetCounters.addEventListener('click', () => {
+      state.stats.photoelectronsTotal = 0;
+      state.stats.secondaryPhotonsTotal = 0;
+      state.stats.scatteredPhotonsTotal = 0;
+      state.stats.recentPhotoTimestamps = [];
+      state.stats.lastSecondaryPhoton = null;
+      updateDetectorUI();
+      ui.chamberLog.textContent = 'Liczniki detektora wyzerowane. Rozpocznij nową serię pomiarową.';
+    });
+
+    function mainLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      updateSimulation(dt);
+      renderSimulation(now);
+      if (Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) updateDetectorUI();
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.addEventListener('resize', () => { resizeCanvases(); drawEinsteinGraph(); });
+    window.onload = () => {
+      populateElementDropdown();
+      initAmbientGas();
+      selectElement('55');
+      resizeCanvases();
+      updatePhysicsAndUI();
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>
